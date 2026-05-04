@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr. Kondapalli Pavankumar | AI-Driven Drug Discovery Consulting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://3Dmol.csb.pitt.edu/build/3Dmol-min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+–ink:        #08101e;
+–ink-mid:    #384258;
+–ink-light:  #6b7591;
+–accent:     #1964a3;
+–accent-lt:  #3a8fd4;
+–gold:       #c4912e;
+–surface:    #f3f5f9;
+–border:     #dce1ec;
+–white:      #ffffff;
+–serif:      ‘Playfair Display’, Georgia, serif;
+–sans:       ‘Jost’, system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+font-family: var(–sans);
+color: var(–ink);
+background: var(–white);
+font-size: 16px;
+line-height: 1.6;
+overflow-x: hidden;
+}
+
+/* ─── NAV ─────────────────── */
+nav {
+position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+display: flex; justify-content: space-between; align-items: center;
+padding: 1rem 5vw;
+background: rgba(8,16,30,0.95);
+backdrop-filter: blur(16px);
+border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.nav-logo {
+font-family: var(–serif);
+font-size: 1.05rem; color: #fff;
+text-decoration: none; letter-spacing: 0.02em;
+}
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+text-decoration: none; font-size: 0.76rem; font-weight: 500;
+color: rgba(255,255,255,0.45); letter-spacing: 0.1em;
+text-transform: uppercase; transition: color 0.2s;
+}
+.nav-links a:hover { color: #fff; }
+
+/* ─── HERO ────────────────── */
+#hero {
+min-height: 100vh;
+background: var(–ink);
+display: flex; align-items: center;
+padding: 8rem 5vw 5rem;
+position: relative; overflow: hidden;
+}
+#hero::before {
+content: ‘’;
+position: absolute; inset: 0;
+background-image:
+linear-gradient(rgba(25,100,163,0.06) 1px, transparent 1px),
+linear-gradient(90deg, rgba(25,100,163,0.06) 1px, transparent 1px);
+background-size: 56px 56px;
+}
+#hero::after {
+content: ‘’;
+position: absolute; right: 5%; top: 15%;
+width: 520px; height: 520px;
+background: radial-gradient(circle, rgba(25,100,163,0.16) 0%, transparent 68%);
+border-radius: 50%; pointer-events: none;
+}
+.hero-inner {
+position: relative; z-index: 1;
+display: grid; grid-template-columns: 1fr 1fr;
+gap: 3.5rem; align-items: center; width: 100%;
+}
+.hero-text { color: white; }
+.hero-badge {
+display: inline-flex; align-items: center; gap: 0.5rem;
+background: rgba(25,100,163,0.18); border: 1px solid rgba(25,100,163,0.38);
+color: #7ec2f0; font-size: 0.7rem; font-weight: 600;
+letter-spacing: 0.1em; text-transform: uppercase;
+padding: 0.38rem 0.9rem; border-radius: 100px; margin-bottom: 1.8rem;
+}
+.hero-badge-dot {
+width: 6px; height: 6px; background: #4fa8e0;
+border-radius: 50%; animation: blink 2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+
+h1 {
+font-family: var(–serif);
+font-size: clamp(2.8rem, 4.6vw, 4.2rem);
+font-weight: 400; line-height: 1.1; color: #fff; margin-bottom: 0.35rem;
+}
+h1 em { font-style: italic; color: #72b9ef; }
+
+.hero-subtitle {
+font-size: 0.78rem; font-weight: 500;
+color: rgba(255,255,255,0.35); letter-spacing: 0.1em;
+text-transform: uppercase; margin-bottom: 1.6rem;
+}
+.hero-tagline {
+font-size: 1.05rem; color: rgba(255,255,255,0.58);
+line-height: 1.78; max-width: 440px; font-weight: 300; margin-bottom: 2.4rem;
+}
+.hero-tagline strong { color: rgba(255,255,255,0.88); font-weight: 500; }
+.hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+.btn-primary {
+display: inline-block; background: var(–accent); color: #fff;
+padding: 0.8rem 1.9rem; border-radius: 6px; text-decoration: none;
+font-size: 0.86rem; font-weight: 600; letter-spacing: 0.04em;
+transition: background 0.2s, transform 0.15s;
+}
+.btn-primary:hover { background: #2578bf; transform: translateY(-2px); }
+.btn-ghost {
+display: inline-block; border: 1px solid rgba(255,255,255,0.16);
+color: rgba(255,255,255,0.65); padding: 0.8rem 1.6rem; border-radius: 6px;
+text-decoration: none; font-size: 0.86rem; font-weight: 500;
+transition: border-color 0.2s, color 0.2s;
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.48); color: #fff; }
+
+/* Hero molecule card */
+.mol-hero-card {
+background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09);
+border-radius: 14px; overflow: hidden;
+box-shadow: 0 28px 72px rgba(0,0,0,0.45);
+}
+.mol-card-header {
+padding: 0.9rem 1.3rem; border-bottom: 1px solid rgba(255,255,255,0.07);
+display: flex; align-items: center; justify-content: space-between;
+}
+.mol-card-title { font-size: 0.69rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #72b9ef; }
+.mol-card-tag { font-size: 0.66rem; background: rgba(25,100,163,0.22); color: #7ec2f0; padding: 0.18rem 0.55rem; border-radius: 100px; font-weight: 500; }
+#mol-viewer-hero { width: 100%; height: 320px; background: #050c18; }
+.mol-card-footer { padding: 0.75rem 1.3rem; border-top: 1px solid rgba(255,255,255,0.05); display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.mol-style-btn {
+background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+color: rgba(255,255,255,0.5); font-family: var(–sans); font-size: 0.7rem;
+font-weight: 500; padding: 0.28rem 0.75rem; border-radius: 100px;
+cursor: pointer; transition: all 0.18s;
+}
+.mol-style-btn:hover, .mol-style-btn.active { background: var(–accent); border-color: var(–accent); color: #fff; }
+
+/* ─── SHARED ──────────────── */
+section { padding: 5.5rem 5vw; }
+.section-label {
+font-size: 0.68rem; font-weight: 700; letter-spacing: 0.15em;
+text-transform: uppercase; color: var(–accent); margin-bottom: 0.6rem;
+}
+h2 {
+font-family: var(–serif);
+font-size: clamp(2rem, 3vw, 2.75rem);
+font-weight: 400; line-height: 1.18;
+color: var(–ink); margin-bottom: 1.2rem;
+}
+
+/* ─── ABOUT ───────────────── */
+#about { background: var(–surface); }
+.about-grid {
+display: grid; grid-template-columns: 1.2fr 1fr;
+gap: 5rem; align-items: start; max-width: 1100px;
+}
+.about-body p {
+color: var(–ink-mid); line-height: 1.84;
+margin-bottom: 1rem; font-weight: 300; font-size: 1rem;
+}
+.about-body p strong { color: var(–ink); font-weight: 500; }
+.about-stats { display: flex; flex-direction: column; }
+.about-stat-row {
+display: flex; align-items: center; gap: 1.2rem;
+padding: 1.3rem 0; border-bottom: 1px solid var(–border);
+}
+.about-stat-row:first-child { border-top: 1px solid var(–border); }
+
+/* ── BIGGER, BOLDER STAT NUMBERS ── */
+.stat-num {
+font-family: var(–serif);
+font-size: 3rem;          /* was 2.4rem */
+font-weight: 700;
+color: var(–accent);
+line-height: 1;
+min-width: 5.5rem;
+letter-spacing: -0.01em;
+}
+.stat-desc { font-size: 0.88rem; color: var(–ink-light); line-height: 1.55; }
+.stat-desc strong {
+color: var(–ink); font-weight: 600;
+font-size: 0.98rem;       /* slightly bigger label */
+display: block; margin-bottom: 0.1rem;
+}
+
+/* ─── SERVICES ────────────── */
+#services { background: var(–white); }
+.services-intro {
+max-width: 520px; color: var(–ink-mid); font-weight: 300;
+font-size: 1rem; line-height: 1.72; margin-bottom: 2.5rem;
+}
+.services-grid {
+display: grid; grid-template-columns: repeat(2,1fr);
+gap: 1.2rem; max-width: 1000px;
+}
+.service-card {
+border: 1px solid var(–border); border-radius: 12px;
+padding: 1.8rem 2rem; position: relative; overflow: hidden;
+transition: box-shadow 0.25s, border-color 0.25s;
+}
+.service-card::before {
+content: ‘’; position: absolute; top: 0; left: 0;
+width: 100%; height: 3px;
+background: linear-gradient(90deg, var(–accent), var(–accent-lt));
+opacity: 0; transition: opacity 0.25s;
+}
+.service-card:hover { border-color: #b0ccec; box-shadow: 0 6px 28px rgba(25,100,163,0.08); }
+.service-card:hover::before { opacity: 1; }
+.svc-icon { font-size: 1.8rem; margin-bottom: 1rem; display: block; }
+.service-card h3 {
+font-family: var(–serif); font-size: 1.2rem;
+font-weight: 700; color: var(–ink); margin-bottom: 0.5rem;
+}
+.service-card p { font-size: 0.87rem; color: var(–ink-light); line-height: 1.68; font-weight: 300; }
+
+/* ─── PUBLICATIONS ────────── */
+#publications { background: var(–surface); }
+.pub-grid { display: flex; flex-direction: column; gap: 1.1rem; max-width: 900px; margin-top: 0.5rem; }
+.pub-card {
+background: var(–white); border: 1px solid var(–border);
+border-radius: 12px; padding: 1.6rem 1.8rem;
+display: grid; grid-template-columns: auto 1fr;
+gap: 1.2rem; align-items: start;
+transition: box-shadow 0.2s, border-color 0.2s;
+}
+.pub-card:hover { border-color: #b0ccec; box-shadow: 0 4px 18px rgba(25,100,163,0.07); }
+.pub-badge {
+display: flex; flex-direction: column; align-items: center;
+justify-content: flex-start; gap: 0.4rem; min-width: 80px;
+}
+.pub-journal {
+font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+text-transform: uppercase; color: var(–white);
+background: var(–accent); padding: 0.28rem 0.55rem;
+border-radius: 5px; text-align: center; line-height: 1.3;
+}
+.pub-journal.acs-omega { background: #1a7a3a; }
+.pub-journal.org-lett  { background: #8a3010; }
+.pub-year {
+font-size: 0.72rem; font-weight: 600; color: var(–ink-light);
+letter-spacing: 0.06em;
+}
+.pub-role {
+display: inline-block; margin-top: 0.3rem;
+font-size: 0.62rem; font-weight: 700; letter-spacing: 0.07em;
+text-transform: uppercase; color: var(–gold);
+background: #fdf4e3; border: 1px solid #f0d9a0;
+padding: 0.14rem 0.45rem; border-radius: 100px;
+}
+.pub-title {
+font-family: var(–serif); font-size: 1.05rem; font-weight: 400;
+color: var(–ink); line-height: 1.38; margin-bottom: 0.45rem;
+}
+.pub-authors { font-size: 0.82rem; color: var(–ink-light); margin-bottom: 0.4rem; font-weight: 300; }
+.pub-authors strong { color: var(–ink); font-weight: 600; }
+.pub-meta { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
+.pub-doi {
+font-size: 0.76rem; color: var(–accent); text-decoration: none;
+font-weight: 500; transition: color 0.2s;
+}
+.pub-doi:hover { color: var(–accent-lt); text-decoration: underline; }
+.pub-tag {
+font-size: 0.68rem; background: var(–surface); color: var(–ink-light);
+border: 1px solid var(–border); padding: 0.15rem 0.5rem;
+border-radius: 100px; font-weight: 500;
+}
+
+/* ─── CASE STUDY ──────────── */
+#casestudy { background: var(–ink); color: white; }
+#casestudy .section-label { color: #5a9fd4; }
+#casestudy h2 { color: white; }
+.case-layout {
+display: grid; grid-template-columns: 1fr 1fr;
+gap: 2.8rem; align-items: start; margin-top: 1rem;
+}
+.case-blocks { display: flex; flex-direction: column; gap: 1.1rem; }
+.case-block {
+background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+border-radius: 10px; padding: 1.4rem 1.6rem;
+}
+.case-block-label {
+font-size: 0.64rem; font-weight: 700; letter-spacing: 0.15em;
+text-transform: uppercase; color: var(–gold); margin-bottom: 0.5rem;
+}
+.case-block h4 { font-size: 0.94rem; color: rgba(255,255,255,0.9); font-weight: 500; margin-bottom: 0.4rem; }
+.case-block p, .case-block li { font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.66; font-weight: 300; }
+.case-block ul { padding-left: 1.1rem; }
+.case-block li { margin-bottom: 0.3rem; }
+.result-pill {
+display: inline-block; background: rgba(39,174,96,0.14); color: #5dca82;
+border: 1px solid rgba(39,174,96,0.3); font-size: 0.75rem; font-weight: 600;
+padding: 0.22rem 0.7rem; border-radius: 100px; margin: 0.2rem 0.2rem 0.2rem 0;
+}
+.mol-case-card {
+background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+border-radius: 14px; overflow: hidden; position: sticky; top: 5rem;
+}
+.mol-case-header {
+padding: 0.9rem 1.3rem; border-bottom: 1px solid rgba(255,255,255,0.07);
+display: flex; align-items: center; justify-content: space-between;
+}
+.mol-case-title { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #5a9fd4; }
+.mol-pdb-tag { font-size: 0.66rem; color: rgba(255,255,255,0.28); }
+#mol-viewer-case { width: 100%; height: 340px; background: #030810; }
+.mol-case-controls { padding: 0.9rem 1.3rem; border-top: 1px solid rgba(255,255,255,0.06); }
+.mol-controls-label { font-size: 0.66rem; color: rgba(255,255,255,0.28); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.55rem; }
+.mol-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.mol-btn {
+background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+color: rgba(255,255,255,0.5); font-family: var(–sans); font-size: 0.68rem;
+font-weight: 500; padding: 0.26rem 0.72rem; border-radius: 100px;
+cursor: pointer; transition: all 0.18s;
+}
+.mol-btn:hover, .mol-btn.active { background: var(–accent); border-color: var(–accent); color: #fff; }
+.mol-info { margin-top: 0.75rem; font-size: 0.7rem; color: rgba(255,255,255,0.25); line-height: 1.5; }
+
+/* ─── CONTACT ─────────────── */
+#contact { background: var(–surface); }
+.contact-layout {
+display: grid; grid-template-columns: 1.2fr 1fr;
+gap: 5rem; align-items: start; max-width: 1100px;
+}
+.contact-body p {
+font-size: 1rem; color: var(–ink-mid); line-height: 1.8;
+font-weight: 300; margin-bottom: 2rem;
+}
+.contact-links { display: flex; flex-direction: column; gap: 0.85rem; }
+.contact-link {
+display: flex; align-items: center; gap: 1rem;
+text-decoration: none; padding: 1rem 1.3rem;
+background: var(–white); border: 1px solid var(–border);
+border-radius: 10px; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.contact-link:hover { border-color: #a8c8e8; box-shadow: 0 4px 16px rgba(25,100,163,0.07); }
+.contact-icon {
+width: 38px; height: 38px; border-radius: 8px;
+background: var(–surface); display: flex; align-items: center;
+justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+}
+.contact-link-text { display: flex; flex-direction: column; }
+.contact-link-main { font-size: 0.88rem; font-weight: 500; color: var(–ink); }
+.contact-link-sub { font-size: 0.73rem; color: var(–ink-light); margin-top: 0.05rem; }
+.avail-card {
+background: var(–white); border: 1px solid var(–border);
+border-radius: 12px; overflow: hidden;
+}
+.avail-header {
+background: linear-gradient(135deg, var(–accent) 0%, #0d3d6e 100%);
+padding: 1.4rem 1.6rem; color: white;
+}
+.avail-header p { font-size: 0.75rem; opacity: 0.65; margin-bottom: 0.25rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.avail-header h3 { font-family: var(–serif); font-size: 1.25rem; font-weight: 400; }
+.avail-items { padding: 1.3rem 1.6rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.avail-item { display: flex; align-items: flex-start; gap: 0.7rem; font-size: 0.85rem; color: var(–ink-mid); }
+.avail-dot { width: 7px; height: 7px; min-width: 7px; background: #27ae60; border-radius: 50%; margin-top: 0.38rem; }
+
+/* ─── FOOTER ──────────────── */
+footer {
+text-align: center; padding: 1.4rem 5vw;
+font-size: 0.74rem; color: var(–ink-light);
+border-top: 1px solid var(–border);
+}
+
+/* ─── RESPONSIVE ──────────── */
+@media (max-width: 920px) {
+.hero-inner { grid-template-columns: 1fr; }
+.mol-hero-card { display: none; }
+.about-grid, .case-layout, .contact-layout { grid-template-columns: 1fr; gap: 2.5rem; }
+.services-grid { grid-template-columns: 1fr; }
+.mol-case-card { position: static; }
+}
+@media (max-width: 580px) {
+.nav-links { display: none; }
+h1 { font-size: 2.4rem; }
+.pub-card { grid-template-columns: 1fr; }
+.pub-badge { flex-direction: row; align-items: center; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- NAV -->
+
+<nav>
+  <a class="nav-logo" href="#hero">Dr. K. Pavankumar</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#publications">Publications</a></li>
+    <li><a href="#casestudy">Case Study</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        Available for Consulting
+      </div>
+      <h1>AI-Driven<br><em>Drug Discovery</em><br>Consulting</h1>
+      <p class="hero-subtitle">Dr. Kondapalli Pavankumar &mdash; Computational &amp; Medicinal Chemist</p>
+      <p class="hero-tagline">
+        Over a decade bridging <strong>asymmetric synthesis</strong> and <strong>generative AI</strong> to
+        accelerate early-stage drug discovery — from scaffold generation to enantioselective lead optimization.
+      </p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn-primary">Start a Conversation</a>
+        <a href="#publications" class="btn-ghost">View Publications</a>
+      </div>
+    </div>
+
+```
+<div class="mol-hero-card">
+  <div class="mol-card-header">
+    <span class="mol-card-title">Live Molecular Visualization</span>
+    <span class="mol-card-tag">3D Interactive</span>
+  </div>
+  <div id="mol-viewer-hero"></div>
+  <div class="mol-card-footer">
+    <button class="mol-style-btn active" onclick="setHeroStyle('stick',this)">Stick</button>
+    <button class="mol-style-btn" onclick="setHeroStyle('sphere',this)">Sphere</button>
+    <button class="mol-style-btn" onclick="setHeroStyle('cartoon',this)">Ribbon</button>
+    <button class="mol-style-btn" onclick="setHeroStyle('surface',this)">Surface</button>
+  </div>
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+
+<section id="about">
+  <div class="about-grid">
+    <div class="about-body">
+      <div class="section-label">About</div>
+      <h2>Chemistry meets<br>computational intelligence</h2>
+      <p>
+        I am a <strong>computational and medicinal chemist</strong> with over a decade of combined
+        industry and academic research experience across leading CRO organizations and academic institutions.
+      </p>
+      <p>
+        My expertise spans <strong>asymmetric synthesis, hypervalent iodine chemistry, and DFT
+        computational studies</strong> — combined with independently developed expertise in generative AI
+        drug design workflows, structure-based docking, and MD simulations for stereoselective lead optimization.
+      </p>
+      <p>
+        I bring a rare hybrid profile: the rigor of a trained synthetic chemist with the
+        predictive power of modern AI tooling — enabling faster, more confident decisions
+        at every stage of drug discovery.
+      </p>
+    </div>
+    <div class="about-stats">
+      <div class="about-stat-row">
+        <div class="stat-num">10+</div>
+        <div class="stat-desc">
+          <strong>Years of experience</strong>
+          Industry CRO &amp; academic research spanning pharma, biotech, and computational chemistry
+        </div>
+      </div>
+      <div class="about-stat-row">
+        <div class="stat-num">ACS</div>
+        <div class="stat-desc">
+          <strong>First-author peer-reviewed publication</strong>
+          ACS Omega 2026 — enantioselective oxidative organocatalysis with C₁-symmetric iodoarene
+        </div>
+      </div>
+      <div class="about-stat-row">
+        <div class="stat-num">PhD</div>
+        <div class="stat-desc">
+          <strong>Asymmetric Catalysis &amp; DFT</strong>
+          Doctorate in asymmetric synthesis, hypervalent iodine chemistry, and mechanistic computational studies
+        </div>
+      </div>
+      <div class="about-stat-row">
+        <div class="stat-num">AI</div>
+        <div class="stat-desc">
+          <strong>Generative AI Drug Design</strong>
+          Independent expertise in end-to-end computational drug discovery pipelines
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+
+<section id="services">
+  <div class="section-label">Services</div>
+  <h2>What I can do for your project</h2>
+  <p class="services-intro">
+    From target identification to enantiopure lead candidates — combining computational
+    chemistry, generative AI, and synthetic expertise into one integrated workflow.
+  </p>
+  <div class="services-grid">
+    <div class="service-card">
+      <span class="svc-icon">🧬</span>
+      <h3>AI-Guided Hit &amp; Lead Generation</h3>
+      <p>Generative AI scaffold design optimized for your target's binding site — with ADMET filtering and synthetic accessibility scoring for compounds you can actually synthesize and progress.</p>
+    </div>
+    <div class="service-card">
+      <span class="svc-icon">⚗️</span>
+      <h3>Stereoselective Lead Optimization</h3>
+      <p>Asymmetric synthesis strategy and DFT-guided stereochemical rationalization for chiral candidates. Enantiomer differentiation via MD simulation and enantioselective organocatalysis design.</p>
+    </div>
+    <div class="service-card">
+      <span class="svc-icon">🖥️</span>
+      <h3>Structure-Based Docking &amp; Virtual Screening</h3>
+      <p>End-to-end virtual screening campaigns — target preparation, pharmacophore modelling, precision docking, and prioritized hit lists with clear, actionable SAR insights.</p>
+    </div>
+    <div class="service-card">
+      <span class="svc-icon">📐</span>
+      <h3>DFT Mechanistic &amp; Conformational Studies</h3>
+      <p>Quantum chemistry calculations (xtb, CREST, ORCA) to rationalize reaction mechanisms, transition state geometry, and catalyst selectivity for publishable-quality mechanistic insight.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PUBLICATIONS -->
+
+<section id="publications">
+  <div class="section-label">Publications</div>
+  <h2>Peer-reviewed research</h2>
+  <div class="pub-grid">
+
+```
+<!-- Publication 1 — First author -->
+<div class="pub-card">
+  <div class="pub-badge">
+    <div class="pub-journal acs-omega">ACS<br>Omega</div>
+    <div class="pub-year">2026</div>
+    <div class="pub-role">First Author</div>
+  </div>
+  <div>
+    <div class="pub-title">Structural Tuning of Inefficient C₁-Symmetric Iodoarene for Efficient Enantioselective Oxidative Organocatalysis</div>
+    <div class="pub-authors"><strong>Kondapalli Pavankumar</strong>, Rajendra P. Shirke, Kang Kim, Bhargav Gupta Nangunuri, Mi-Hyun Kim</div>
+    <div class="pub-meta">
+      <a class="pub-doi" href="https://doi.org/10.1021/acsomega.5c13099" target="_blank">DOI: 10.1021/acsomega.5c13099</a>
+      <span class="pub-tag">ACS Omega, Vol. 11(9), pp. 15429–15441</span>
+      <span class="pub-tag">Open Access</span>
+    </div>
+  </div>
+</div>
+
+<!-- Publication 2 — Co-author -->
+<div class="pub-card">
+  <div class="pub-badge">
+    <div class="pub-journal org-lett">Org.<br>Lett.</div>
+    <div class="pub-year">2025</div>
+    <div class="pub-role">Co-Author</div>
+  </div>
+  <div>
+    <div class="pub-title">Enantioselective Iodine(III)-Mediated Synthesis of α-Tosyloxy Ketones: Breaking the Selectivity Barrier</div>
+    <div class="pub-authors">Mi-Hyun Kim group &mdash; <strong>Kondapalli Pavankumar</strong> et al.</div>
+    <div class="pub-meta">
+      <span class="pub-tag">Organic Letters</span>
+      <span class="pub-tag">American Chemical Society</span>
+      <span class="pub-tag">Hypervalent Iodine Catalysis</span>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <p style="margin-top:1.4rem; font-size:0.82rem; color:var(--ink-light); font-weight:300;">
+    Full publication record &amp; citation data:
+    <a href="https://orcid.org/0009-0008-2776-9385" target="_blank" style="color:var(--accent); font-weight:500; text-decoration:none;">ORCID 0009-0008-2776-9385 ↗</a>
+  </p>
+</section>
+
+<!-- CASE STUDY + MOLECULE VIEWER -->
+
+<section id="casestudy">
+  <div class="section-label">Case Study</div>
+  <h2>Representative project overview</h2>
+  <div class="case-layout">
+    <div class="case-blocks">
+      <div class="case-block">
+        <div class="case-block-label">Objective</div>
+        <h4>[Your Project Title — describe the scientific problem]</h4>
+        <p>Explain the target, unmet need, and what made this worth solving. Two to three sentences sets the stage well for a scientific or industry audience.</p>
+      </div>
+      <div class="case-block">
+        <div class="case-block-label">Method</div>
+        <h4>Integrated computational workflow applied</h4>
+        <ul>
+          <li>Step 1 — e.g., generative AI scaffold design</li>
+          <li>Step 2 — e.g., structure-based docking &amp; virtual screening</li>
+          <li>Step 3 — e.g., MD simulations for enantiomer differentiation</li>
+          <li>Step 4 — e.g., asymmetric synthesis route design</li>
+        </ul>
+      </div>
+      <div class="case-block">
+        <div class="case-block-label">Results</div>
+        <h4>Key outcomes and metrics</h4>
+        <span class="result-pill">Result 1</span>
+        <span class="result-pill">Result 2</span>
+        <span class="result-pill">Result 3</span>
+        <span class="result-pill">Result 4</span>
+      </div>
+      <div class="case-block">
+        <div class="case-block-label">Insight</div>
+        <h4>What did this reveal or enable?</h4>
+        <p>Describe the key scientific or practical implication — what decision did this work support, or what became possible that wasn't before?</p>
+      </div>
+    </div>
+
+```
+<div class="mol-case-card">
+  <div class="mol-case-header">
+    <span class="mol-case-title">Interactive Structure Viewer</span>
+    <span class="mol-pdb-tag">Example: PDB 1HSG</span>
+  </div>
+  <div id="mol-viewer-case"></div>
+  <div class="mol-case-controls">
+    <div class="mol-controls-label">Visualization mode</div>
+    <div class="mol-btns">
+      <button class="mol-btn active" onclick="setCaseStyle('cartoon',this)">Ribbon</button>
+      <button class="mol-btn" onclick="setCaseStyle('stick',this)">Stick</button>
+      <button class="mol-btn" onclick="setCaseStyle('sphere',this)">Sphere</button>
+      <button class="mol-btn" onclick="setCaseStyle('surface',this)">Surface</button>
+    </div>
+    <p class="mol-info">HIV-1 protease (1HSG) shown as example — protein ribbon in spectrum coloring, ligand highlighted in orange. Replace with your target's PDB ID.</p>
+  </div>
+</div>
+```
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+
+<section id="contact">
+  <div class="contact-layout">
+    <div class="contact-body">
+      <div class="section-label">Contact</div>
+      <h2>Let's work<br>together</h2>
+      <p>
+        Whether you need a virtual screening campaign, AI-guided scaffold exploration,
+        DFT mechanistic analysis, or stereoselective synthesis strategy — I'm open to
+        consulting engagements, collaborative research, and fellowship opportunities.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:pavankk.548@gmail.com" class="contact-link">
+          <div class="contact-icon">✉</div>
+          <div class="contact-link-text">
+            <span class="contact-link-main">pavankk.548@gmail.com</span>
+            <span class="contact-link-sub">Primary email</span>
+          </div>
+        </a>
+        <a href="mailto:pavan.phd39@gmail.com" class="contact-link">
+          <div class="contact-icon">✉</div>
+          <div class="contact-link-text">
+            <span class="contact-link-main">pavan.phd39@gmail.com</span>
+            <span class="contact-link-sub">Alternative email</span>
+          </div>
+        </a>
+        <a href="https://kr.linkedin.com/in/kondapalli-pavankumar" target="_blank" class="contact-link">
+          <div class="contact-icon">in</div>
+          <div class="contact-link-text">
+            <span class="contact-link-main">LinkedIn</span>
+            <span class="contact-link-sub">Professional network &amp; career history</span>
+          </div>
+        </a>
+        <a href="https://orcid.org/0009-0008-2776-9385" target="_blank" class="contact-link">
+          <div class="contact-icon">⬡</div>
+          <div class="contact-link-text">
+            <span class="contact-link-main">ORCID Profile</span>
+            <span class="contact-link-sub">Publications &amp; research identity</span>
+          </div>
+        </a>
+        <a href="https://www.kolabtree.com/find-an-expert/pavankumar-k./" target="_blank" class="contact-link">
+          <div class="contact-icon">🌐</div>
+          <div class="contact-link-text">
+            <span class="contact-link-main">Kolabtree Expert Profile</span>
+            <span class="contact-link-sub">Hire for consulting engagements</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+```
+<div class="avail-card">
+  <div class="avail-header">
+    <p>Current Status</p>
+    <h3>Open for new projects</h3>
+  </div>
+  <div class="avail-items">
+    <div class="avail-item">
+      <span class="avail-dot"></span>
+      <span>Short-term consulting (virtual screening, docking, DFT studies)</span>
+    </div>
+    <div class="avail-item">
+      <span class="avail-dot"></span>
+      <span>Collaborative research — computational component of joint publications</span>
+    </div>
+    <div class="avail-item">
+      <span class="avail-dot"></span>
+      <span>European fellowship collaborations (MSCA, ERC-funded projects)</span>
+    </div>
+    <div class="avail-item">
+      <span class="avail-dot"></span>
+      <span>Grant proposal support — computational chemistry sections</span>
+    </div>
+    <div class="avail-item">
+      <span class="avail-dot"></span>
+      <span>Industry CRO / biotech — early-stage AI drug discovery projects</span>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 Dr. Kondapalli Pavankumar &mdash; All rights reserved
+</footer>
+
+<script>
+  let heroViewer = null, caseViewer = null;
+
+  function initHeroViewer() {
+    heroViewer = $3Dmol.createViewer(document.getElementById('mol-viewer-hero'), { backgroundColor: '#050c18' });
+    $3Dmol.download('pdb:1hsg', heroViewer, {}, function() {
+      heroViewer.setStyle({}, { stick: { colorscheme: 'cyanCarbon', radius: 0.14 } });
+      heroViewer.zoomTo(); heroViewer.render();
+    });
+  }
+
+  function setHeroStyle(style, btn) {
+    if (!heroViewer) return;
+    document.querySelectorAll('.mol-style-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    heroViewer.removeAllSurfaces(); heroViewer.setStyle({}, {});
+    if (style === 'stick')   heroViewer.setStyle({}, { stick: { colorscheme: 'cyanCarbon', radius: 0.14 } });
+    if (style === 'sphere')  heroViewer.setStyle({}, { sphere: { colorscheme: 'cyanCarbon', scale: 0.38 } });
+    if (style === 'cartoon') heroViewer.setStyle({}, { cartoon: { color: 'spectrum' } });
+    if (style === 'surface') {
+      heroViewer.setStyle({}, { cartoon: { color: 'spectrum', opacity: 0.35 } });
+      heroViewer.addSurface($3Dmol.SurfaceType.VDW, { opacity: 0.7, colorscheme: 'cyanCarbon' });
+    }
+    heroViewer.render();
+  }
+
+  function initCaseViewer() {
+    caseViewer = $3Dmol.createViewer(document.getElementById('mol-viewer-case'), { backgroundColor: '#030810' });
+    $3Dmol.download('pdb:1hsg', caseViewer, {}, function() {
+      caseViewer.setStyle({}, { cartoon: { color: 'spectrum' } });
+      caseViewer.setStyle({ resn: 'MK1' }, { stick: { colorscheme: 'orangeCarbon', radius: 0.26 } });
+      caseViewer.zoomTo(); caseViewer.render();
+    });
+  }
+
+  function setCaseStyle(style, btn) {
+    if (!caseViewer) return;
+    document.querySelectorAll('.mol-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    caseViewer.removeAllSurfaces(); caseViewer.setStyle({}, {});
+    if (style === 'cartoon') {
+      caseViewer.setStyle({}, { cartoon: { color: 'spectrum' } });
+      caseViewer.setStyle({ resn: 'MK1' }, { stick: { colorscheme: 'orangeCarbon', radius: 0.26 } });
+    }
+    if (style === 'stick') {
+      caseViewer.setStyle({}, { stick: { colorscheme: 'greenCarbon', radius: 0.12 } });
+      caseViewer.setStyle({ resn: 'MK1' }, { stick: { colorscheme: 'orangeCarbon', radius: 0.26 } });
+    }
+    if (style === 'sphere') caseViewer.setStyle({}, { sphere: { colorscheme: 'greenCarbon', scale: 0.34 } });
+    if (style === 'surface') {
+      caseViewer.setStyle({}, { cartoon: { color: 'spectrum', opacity: 0.28 } });
+      caseViewer.addSurface($3Dmol.SurfaceType.VDW, { opacity: 0.65, colorscheme: 'greenCarbon' });
+      caseViewer.setStyle({ resn: 'MK1' }, { stick: { colorscheme: 'orangeCarbon', radius: 0.26 } });
+    }
+    caseViewer.render();
+  }
+
+  window.addEventListener('load', function() {
+    initHeroViewer();
+    initCaseViewer();
+  });
+</script>
+
+</body>
+</html>
